@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Alerts</title></head>
+<body>
+  <h1>Alerts</h1>
+  <table border="1" cellpadding="6">
+    <tr><th>IP</th><th>Attempts</th><th>First seen</th><th>Severity</th><th>Technique</th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td>{{ a.ip }}</td><td>{{ a.count }}</td><td>{{ a.first_seen }}</td>
+      <td>{{ a.severity }}</td><td>{{ a.technique }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No alerts yet.</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="{% url 'upload' %}">Upload another log</a></p>
+</body>
+</html>

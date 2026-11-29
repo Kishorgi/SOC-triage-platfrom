@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><title>Upload Log</title></head>
+<body>
+  <h1>SOC Triage Platform</h1>
+  <h2>Upload an auth log</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Analyze</button>
+  </form>
+  <p><a href="{% url 'alerts' %}">View all alerts</a></p>
+</body>
+</html>
