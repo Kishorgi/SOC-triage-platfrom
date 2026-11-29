@@ -1,14 +1,16 @@
-<!DOCTYPE html>
-<html>
-<head><title>Upload Log</title></head>
-<body>
-  <h1>SOC Triage Platform</h1>
-  <h2>Upload an auth log</h2>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Analyze</button>
-  </form>
-  <p><a href="{% url 'alerts' %}">View all alerts</a></p>
-</body>
-</html>
+{% extends "triage/base.html" %}
+{% block title %}Upload Log{% endblock %}
+{% block content %}
+  <h1>Log Analysis</h1>
+  <p class="subtitle">Upload an SSH auth log and detect attacks automatically.</p>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="actions">
+        <button class="btn" type="submit">Analyze</button>
+        <a class="btn secondary" href="{% url 'alerts' %}">View all alerts</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

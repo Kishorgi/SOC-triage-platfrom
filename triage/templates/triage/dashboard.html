@@ -1,0 +1,65 @@
+{% extends "triage/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <h1>Security Dashboard</h1>
+  <p class="subtitle">Overview of everything analyzed so far.</p>
+
+  <style>
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; margin-bottom: 28px; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 2.6rem; font-weight: 800; }
+    .stat .label { color: #9fb3d1; font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; }
+    .num.cyan { color: #00e5ff; } .num.green { color: #00e676; }
+    .num.red { color: #ff1744; text-shadow: 0 0 14px rgba(255,23,68,.6); }
+    .num.orange { color: #ff9100; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .charts h3 { margin-top: 0; color: #00e5ff; }
+  </style>
+
+  <div class="stats">
+    <div class="card stat"><div class="num cyan">{{ uploads }}</div><div class="label">Logs analyzed</div></div>
+    <div class="card stat"><div class="num green">{{ success }}</div><div class="label">Normal logins</div></div>
+    <div class="card stat"><div class="num orange">{{ failed }}</div><div class="label">Failed logins</div></div>
+    <div class="card stat"><div class="num red">{{ alert_count }}</div><div class="label">Suspicious alerts</div></div>
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <h3>Normal vs failed logins</h3>
+      <canvas id="loginChart"></canvas>
+    </div>
+    <div class="card">
+      <h3>Top attacker IPs</h3>
+      <canvas id="ipChart"></canvas>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="{% url 'upload' %}">Upload another log</a>
+    <a class="btn secondary" href="{% url 'alerts' %}">View all alerts</a>
+  </div>
+
+  {{ chart_data|json_script:"chart-data" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const d = JSON.parse(document.getElementById("chart-data").textContent);
+    Chart.defaults.color = "#e6f1ff";
+
+    new Chart(document.getElementById("loginChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["Normal logins", "Failed logins"],
+        datasets: [{ data: d.logins, backgroundColor: ["#00e676", "#ff1744"], borderWidth: 0 }]
+      }
+    });
+
+    new Chart(document.getElementById("ipChart"), {
+      type: "bar",
+      data: {
+        labels: d.ips,
+        datasets: [{ label: "Failed attempts", data: d.attempts, backgroundColor: "#00e5ff", borderRadius: 8 }]
+      },
+      options: { scales: { y: { beginAtZero: true, grid: { color: "rgba(255,255,255,.08)" } }, x: { grid: { display: false } } } }
+    });
+  </script>
+{% endblock %}

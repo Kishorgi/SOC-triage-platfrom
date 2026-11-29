@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SOC Triage Platform{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #e6f1ff; background: #070b17;
+    }
+
+    /* 3D animated grid background */
+    .bg {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden;
+      background: radial-gradient(ellipse at top, #14295c 0%, #070b17 70%);
+      perspective: 500px;
+    }
+    .bg::before {
+      content: ""; position: absolute; left: -50%; top: 45%;
+      width: 200%; height: 120%;
+      background-image:
+        linear-gradient(rgba(0,229,255,.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.35) 1px, transparent 1px);
+      background-size: 60px 60px;
+      transform: rotateX(70deg);
+      transform-origin: top;
+      animation: grid-move 3s linear infinite;
+    }
+    .bg::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, #070b17 100%);
+    }
+    @keyframes grid-move { from { background-position: 0 0; } to { background-position: 0 60px; } }
+
+    /* Navigation bar */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px;
+      background: rgba(10, 20, 45, .75); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(0,229,255,.25);
+    }
+    nav .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; color: #00e5ff; }
+    nav .links { display: flex; gap: 12px; }
+
+    .container { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+    h1 { margin: 0 0 8px; font-size: 2.2rem; text-shadow: 0 0 20px rgba(0,229,255,.5); }
+    .subtitle { color: #9fb3d1; margin-bottom: 28px; }
+
+    /* Glass card with 3D tilt */
+    .card {
+      padding: 28px; border-radius: 18px;
+      background: rgba(15, 30, 65, .6); backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,229,255,.3);
+      box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 30px rgba(0,229,255,.12);
+      transition: transform .3s;
+    }
+    .card:hover { transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px); }
+
+    /* 3D buttons */
+    .btn {
+      display: inline-block; padding: 14px 32px;
+      font-size: 1rem; font-weight: 700; font-family: inherit;
+      color: #001018; background: #00e5ff;
+      border: none; border-radius: 12px; cursor: pointer; text-decoration: none;
+      box-shadow: 0 6px 0 #0097a7, 0 12px 22px rgba(0,229,255,.35);
+      transition: transform .1s, box-shadow .1s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #0097a7, 0 16px 26px rgba(0,229,255,.5); }
+    .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #0097a7, 0 4px 10px rgba(0,229,255,.3); }
+    .btn.secondary { background: #7c4dff; color: #fff; box-shadow: 0 6px 0 #4a2fb0, 0 12px 22px rgba(124,77,255,.35); }
+    .btn.secondary:hover { box-shadow: 0 8px 0 #4a2fb0, 0 16px 26px rgba(124,77,255,.5); }
+    .btn.secondary:active { box-shadow: 0 0 0 #4a2fb0, 0 4px 10px rgba(124,77,255,.3); }
+    nav .btn { padding: 10px 22px; font-size: .9rem; }
+
+    /* File input */
+    input[type=file] { color: #9fb3d1; font-size: 1rem; }
+    input[type=file]::file-selector-button {
+      margin-right: 14px; padding: 10px 20px;
+      font-weight: 700; color: #fff; background: #7c4dff;
+      border: none; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 4px 0 #4a2fb0;
+    }
+    input[type=file]::file-selector-button:active { transform: translateY(4px); box-shadow: none; }
+    label { display: block; margin-bottom: 10px; font-weight: 600; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 12px; text-align: left; }
+    th { color: #00e5ff; border-bottom: 2px solid rgba(0,229,255,.4); text-transform: uppercase; font-size: .8rem; letter-spacing: 1px; }
+    td { border-bottom: 1px solid rgba(255,255,255,.08); }
+    tr:hover td { background: rgba(0,229,255,.06); }
+
+    /* Severity badges */
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: .8rem; font-weight: 700; }
+    .badge.high { background: #ff1744; color: #fff; box-shadow: 0 0 12px rgba(255,23,68,.6); }
+    .badge.medium { background: #ff9100; color: #000; }
+    .badge.low { background: #00c853; color: #000; }
+
+    .actions { margin-top: 28px; display: flex; gap: 20px; flex-wrap: wrap; }
+        .msg { padding: 14px 18px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; }
+    .msg.success { background: rgba(0,200,83,.15); border: 1px solid #00c853; color: #69f0ae; }
+    .msg.warning { background: rgba(255,23,68,.15); border: 1px solid #ff1744; color: #ff8a80; }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <nav>
+    <div class="logo">&#128737; SOC TRIAGE</div>
+    <div class="links">
+              <a class="btn secondary" href="{% url 'dashboard' %}">Dashboard</a>
+      <a class="btn" href="{% url 'upload' %}">Upload</a>
+      <a class="btn secondary" href="{% url 'alerts' %}">Alerts</a>
+    </div>
+  </nav>
+  <div class="container">
+        {% for message in messages %}
+      <div class="msg {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

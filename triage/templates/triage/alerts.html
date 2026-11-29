@@ -1,19 +1,25 @@
-<!DOCTYPE html>
-<html>
-<head><title>Alerts</title></head>
-<body>
-  <h1>Alerts</h1>
-  <table border="1" cellpadding="6">
-    <tr><th>IP</th><th>Attempts</th><th>First seen</th><th>Severity</th><th>Technique</th></tr>
-    {% for a in alerts %}
-    <tr>
-      <td>{{ a.ip }}</td><td>{{ a.count }}</td><td>{{ a.first_seen }}</td>
-      <td>{{ a.severity }}</td><td>{{ a.technique }}</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="5">No alerts yet.</td></tr>
-    {% endfor %}
-  </table>
-  <p><a href="{% url 'upload' %}">Upload another log</a></p>
-</body>
-</html>
+{% extends "triage/base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+  <h1>Detected Alerts</h1>
+  <p class="subtitle">Threats found in your uploaded logs, mapped to MITRE ATT&amp;CK.</p>
+  <div class="card">
+    <table>
+      <tr><th>IP</th><th>Attempts</th><th>First seen</th><th>Severity</th><th>Technique</th></tr>
+      {% for a in alerts %}
+      <tr>
+        <td>{{ a.ip }}</td>
+        <td>{{ a.count }}</td>
+        <td>{{ a.first_seen }}</td>
+        <td><span class="badge {{ a.severity|lower }}">{{ a.severity }}</span></td>
+        <td>{{ a.technique }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No alerts yet.</td></tr>
+      {% endfor %}
+    </table>
+    <div class="actions">
+      <a class="btn" href="{% url 'upload' %}">Upload another log</a>
+    </div>
+  </div>
+{% endblock %}
